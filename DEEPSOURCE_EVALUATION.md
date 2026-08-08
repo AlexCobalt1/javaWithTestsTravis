@@ -68,3 +68,16 @@ than repeating the first batch:
 Exact findings can vary as analyzer heuristics evolve. Merge each batch before
 creating the next branch so DeepSource records independent issue deltas rather
 than one stacked change.
+
+### Style and Infrastructure-as-Code extension
+
+The second PR also adds two new analysis surfaces:
+
+| Analyzer/category | Fixture | Expected findings |
+| --- | --- | --- |
+| Java Style | `JavaStyleIssueFixture.java` and its passing JUnit test | `JAVA-C1000`, `JAVA-C1001`, `JAVA-C1002`, `JAVA-C1003` |
+| Terraform | `infra/deepsource-fixtures/main.tf` | Public S3 access, unrestricted ingress/egress, public and unencrypted RDS, wildcard IAM, missing Terraform/provider constraints, and incomplete variable metadata |
+
+After pushing the branch, open **Settings > Code Review > Analyzers**, enable
+the **Terraform** analyzer, and save the repository settings. The Terraform
+fixture is intentionally unsafe and must never be applied to an AWS account.
