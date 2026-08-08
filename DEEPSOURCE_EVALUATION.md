@@ -81,3 +81,26 @@ The second PR also adds two new analysis surfaces:
 After pushing the branch, open **Settings > Code Review > Analyzers**, enable
 the **Terraform** analyzer, and save the repository settings. The Terraform
 fixture is intentionally unsafe and must never be applied to an AWS account.
+
+### Docker analyzer extension
+
+The root `Dockerfile` packages the Maven application using deliberately poor
+container practices. It is a static-analysis fixture and must not be published
+or deployed.
+
+| Pattern | Expected Docker signal |
+| --- | --- |
+| Unpinned `maven:latest` base image | Mutable/unversioned image finding |
+| Deprecated `MAINTAINER` instruction | Deprecated Dockerfile instruction |
+| Container explicitly runs as root | Container security finding |
+| `ADD` used for ordinary local files | Prefer `COPY` finding |
+| Unpinned `apt-get install` without cache cleanup | Reproducibility and image-size findings |
+| Consecutive `RUN` instructions | Inefficient image-layer finding |
+| Recursive mode `777` | Overly permissive filesystem access |
+| SSH and application ports exposed together | Unnecessary exposed-port review |
+| No health check | Missing container health-check finding |
+
+Enable **Docker** under **Settings > Code Review > Analyzers**. DeepSource
+automatically discovers a file named `Dockerfile` at the repository root, so no
+path configuration is needed. Exact issue names and counts can change as the
+analyzer evolves.
