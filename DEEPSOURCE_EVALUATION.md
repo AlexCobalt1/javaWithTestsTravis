@@ -49,3 +49,22 @@ mvn --batch-mode clean verify
 
 The normal Hello World tests should pass. No test invokes the deliberately
 dangerous fixture methods.
+
+## PR batch two
+
+`DeepSourceIssueBatchTwo.java` is intended to land in a separate pull request
+after the first fixture PR has been merged. It adds new rule families rather
+than repeating the first batch:
+
+| Area | New examples | Expected rules |
+| --- | --- | --- |
+| Security | XXE-capable XML parser, permissive certificate and hostname verification, predictable `SecureRandom`, RSA without padding | `JAVA-A1052`, `JAVA-S1002`, `JAVA-S1031`, `JAVA-S1013` |
+| Bug risk | `wait` without a monitor, sleeping while locked, deprecated `Thread.stop`, array equality/hash misuse, incomplete Unicode case matching | `JAVA-E0288`, `JAVA-E0410`, `JAVA-E1107`, `JAVA-S0347`, `JAVA-S0348`, `JAVA-E1044`, `JAVA-E1010` |
+| Anti-pattern | Empty catch, generic checked exception, exception thrown from `finally`, badly named exception type | `JAVA-E0052`, `JAVA-W1042`, `JAVA-W1002`, `JAVA-W1000` |
+| Performance | Allocated empty `String`, redundant `toString`, regex used for literal replacement, string used for single-character search | `JAVA-P0063`, `JAVA-P0064`, `JAVA-P1001`, `JAVA-P1004` |
+| Secrets | A second clearly fake password literal | Another Secrets analyzer occurrence; it is not a usable credential |
+| Coverage and docs | The entire second fixture is untested and its public methods lack Javadoc | Additional uncovered lines/branches and lower documentation coverage |
+
+Exact findings can vary as analyzer heuristics evolve. Merge each batch before
+creating the next branch so DeepSource records independent issue deltas rather
+than one stacked change.
