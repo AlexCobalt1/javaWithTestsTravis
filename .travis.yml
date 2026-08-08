@@ -1,5 +1,0 @@
-jobs:
-  include:
-    - stage: run unit tests
-      script: mvn test
-

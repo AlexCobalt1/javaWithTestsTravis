@@ -1,0 +1,51 @@
+# DeepSource evaluation fixture
+
+This repository intentionally contains insecure dependencies and defective code
+for evaluating DeepSource. It is not a production sample. Do not deploy it or
+copy its dependency versions into another project.
+
+## What the fixture exercises
+
+| Area | Fixture | Expected DeepSource signal |
+| --- | --- | --- |
+| Bug risk | Bad null short-circuit, possible null dereference, string identity, NaN comparison, endless loop | Java bug-risk findings, including `JAVA-E1003`, `JAVA-E1084`, and `JAVA-E1046` |
+| Security | MD5 password hash, DES, dynamic SQL, socket-to-`Runtime.exec`, untrusted file path | Java security/audit findings, including `JAVA-S1006`, `JAVA-S1012`, `JAVA-A1042`, and `JAVA-A1057` |
+| Performance | Explicit `System.gc`, string concatenation in a loop, prepared statement in a loop | Performance findings, including `JAVA-S0065` and `JAVA-P1003` |
+| Anti-pattern | Empty control flow, complexity greater than 15, dead assignment | Anti-pattern findings, including `JAVA-W1047` and `JAVA-R1000` |
+| Secrets | Clearly fake high-entropy `testPassword` literal | A Secrets analyzer finding such as `SCT-A000`; it is not a valid credential |
+| SCA | Log4j Core 2.14.1 and Commons Text 1.9 in `pom.xml` | Vulnerable direct dependencies and their CVEs after the Maven target is activated |
+| Coverage | The fixture class has no tests and is never executed | Low line/branch/condition coverage and uncovered-line issues after JaCoCo upload |
+| Documentation | Public fixture methods deliberately have no Javadoc | Lower Java documentation coverage |
+
+Static-analysis heuristics evolve, so the exact count and rule IDs can change.
+The patterns above are kept in one class so DeepSource findings can be filtered
+to `DeepSourceIssueFixture.java` and removed cleanly after the evaluation.
+
+## Repository settings
+
+1. Under **Settings > Code Review**, keep the Java analyzer enabled and set its
+   runtime to Java 8. Keep Secrets Detection enabled.
+2. Enable the Test Coverage analyzer under **Settings > Code Review**.
+3. Under **Dependencies**, choose **Discover and sync all targets**. If Maven is
+   not discovered, add a target manually with package manager **Maven** and
+   manifest path `pom.xml`. Activate that target. SCA stays inactive when no
+   targets are active, and SCA is not offered on Individual/Open Source plans.
+4. On pull requests, GitHub Actions runs `mvn verify`, creates
+   `target/site/jacoco-both/jacoco.xml`, and uploads it with the DeepSource CLI.
+   It uses GitHub OIDC, so no `DEEPSOURCE_DSN` repository secret is needed.
+   The existing Travis job can also upload coverage when `DEEPSOURCE_DSN` is set.
+5. Push the change to a branch and open a pull request to exercise PR findings.
+   Merge/push it to the default branch as well if you want default-branch
+   coverage trends; DeepSource does not build those trends from PR-only uploads
+   unless report inference is enabled.
+
+## Local verification
+
+Run:
+
+```sh
+mvn --batch-mode clean verify
+```
+
+The normal Hello World tests should pass. No test invokes the deliberately
+dangerous fixture methods.

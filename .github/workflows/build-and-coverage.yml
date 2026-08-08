@@ -1,0 +1,43 @@
+name: Build and report coverage
+
+on:
+  pull_request:
+
+# DeepSource exchanges GitHub's OIDC token for a temporary repository DSN.
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out the analyzed commit
+        uses: actions/checkout@v6
+        with:
+          # For pull requests, avoid GitHub's synthetic merge commit so the
+          # coverage report matches the commit DeepSource is analyzing.
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "8"
+          cache: maven
+
+      - name: Build, test, and generate JaCoCo coverage
+        run: mvn --batch-mode --no-transfer-progress clean verify
+
+      - name: Verify coverage report
+        run: test -s target/site/jacoco-both/jacoco.xml
+
+      - name: Upload coverage to DeepSource
+        run: |
+          curl -fsSL https://cli.deepsource.com/install | BINDIR=./bin sh
+          ./bin/deepsource report \
+            --analyzer test-coverage \
+            --key java \
+            --value-file target/site/jacoco-both/jacoco.xml \
+            --use-oidc
