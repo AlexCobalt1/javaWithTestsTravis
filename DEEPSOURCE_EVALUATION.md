@@ -49,3 +49,58 @@ mvn --batch-mode clean verify
 
 The normal Hello World tests should pass. No test invokes the deliberately
 dangerous fixture methods.
+
+## PR batch two
+
+`DeepSourceIssueBatchTwo.java` is intended to land in a separate pull request
+after the first fixture PR has been merged. It adds new rule families rather
+than repeating the first batch:
+
+| Area | New examples | Expected rules |
+| --- | --- | --- |
+| Security | XXE-capable XML parser, permissive certificate and hostname verification, predictable `SecureRandom`, RSA without padding | `JAVA-A1052`, `JAVA-S1002`, `JAVA-S1031`, `JAVA-S1013` |
+| Bug risk | `wait` without a monitor, sleeping while locked, deprecated `Thread.stop`, array equality/hash misuse, incomplete Unicode case matching | `JAVA-E0288`, `JAVA-E0410`, `JAVA-E1107`, `JAVA-S0347`, `JAVA-S0348`, `JAVA-E1044`, `JAVA-E1010` |
+| Anti-pattern | Empty catch, generic checked exception, exception thrown from `finally`, badly named exception type | `JAVA-E0052`, `JAVA-W1042`, `JAVA-W1002`, `JAVA-W1000` |
+| Performance | Allocated empty `String`, redundant `toString`, regex used for literal replacement, string used for single-character search | `JAVA-P0063`, `JAVA-P0064`, `JAVA-P1001`, `JAVA-P1004` |
+| Secrets | A second clearly fake password literal | Another Secrets analyzer occurrence; it is not a usable credential |
+| Coverage and docs | The entire second fixture is untested and its public methods lack Javadoc | Additional uncovered lines/branches and lower documentation coverage |
+
+Exact findings can vary as analyzer heuristics evolve. Merge each batch before
+creating the next branch so DeepSource records independent issue deltas rather
+than one stacked change.
+
+### Style and Infrastructure-as-Code extension
+
+The second PR also adds two new analysis surfaces:
+
+| Analyzer/category | Fixture | Expected findings |
+| --- | --- | --- |
+| Java Style | `JavaStyleIssueFixture.java` and its passing JUnit test | `JAVA-C1000`, `JAVA-C1001`, `JAVA-C1002`, `JAVA-C1003` |
+| Terraform | `infra/deepsource-fixtures/main.tf` | Public S3 access, unrestricted ingress/egress, public and unencrypted RDS, wildcard IAM, missing Terraform/provider constraints, and incomplete variable metadata |
+
+After pushing the branch, open **Settings > Code Review > Analyzers**, enable
+the **Terraform** analyzer, and save the repository settings. The Terraform
+fixture is intentionally unsafe and must never be applied to an AWS account.
+
+### Docker analyzer extension
+
+The root `Dockerfile` packages the Maven application using deliberately poor
+container practices. It is a static-analysis fixture and must not be published
+or deployed.
+
+| Pattern | Expected Docker signal |
+| --- | --- |
+| Unpinned `maven:latest` base image | Mutable/unversioned image finding |
+| Deprecated `MAINTAINER` instruction | Deprecated Dockerfile instruction |
+| Container explicitly runs as root | Container security finding |
+| `ADD` used for ordinary local files | Prefer `COPY` finding |
+| Unpinned `apt-get install` without cache cleanup | Reproducibility and image-size findings |
+| Consecutive `RUN` instructions | Inefficient image-layer finding |
+| Recursive mode `777` | Overly permissive filesystem access |
+| SSH and application ports exposed together | Unnecessary exposed-port review |
+| No health check | Missing container health-check finding |
+
+Enable **Docker** under **Settings > Code Review > Analyzers**. DeepSource
+automatically discovers a file named `Dockerfile` at the repository root, so no
+path configuration is needed. Exact issue names and counts can change as the
+analyzer evolves.
