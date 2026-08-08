@@ -26,7 +26,7 @@
     <jacoco.plugin.version>0.8.12</jacoco.plugin.version>
     <!-- Intentionally vulnerable versions used only by this DeepSource evaluation fixture. -->
     <log4j.version>2.14.1</log4j.version>
-    <commons.text.version>1.9</commons.text.version>
+    <commons.text.version>1.10.0</commons.text.version>
   </properties>
 
   <dependencies>
