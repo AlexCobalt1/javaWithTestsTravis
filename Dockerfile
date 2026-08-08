@@ -11,6 +11,7 @@ USER root
 ADD . /application
 WORKDIR /application
 
+RUN cd /tmp
 RUN apt-get update
 RUN apt-get install -y curl
 RUN chmod -R 777 /application
