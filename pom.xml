@@ -23,10 +23,28 @@
     <junit.platform.version>1.2.0</junit.platform.version>
     <hamcrest.version>1.3</hamcrest.version>
     <mockito.version>2.21.0</mockito.version>
-    <jacoco.plugin.version>0.8.1</jacoco.plugin.version>
+    <jacoco.plugin.version>0.8.12</jacoco.plugin.version>
+    <!-- Intentionally vulnerable versions used only by this DeepSource evaluation fixture. -->
+    <log4j.version>2.14.1</log4j.version>
+    <commons.text.version>1.9</commons.text.version>
   </properties>
 
   <dependencies>
+    <!--
+      INTENTIONALLY VULNERABLE SCA FIXTURES. Do not copy these versions into a
+      real application and do not expose this sample application to untrusted input.
+    -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-core</artifactId>
+      <version>${log4j.version}</version>
+    </dependency>
+    <dependency>
+      <groupId>org.apache.commons</groupId>
+      <artifactId>commons-text</artifactId>
+      <version>${commons.text.version}</version>
+    </dependency>
+
     <!-- Testing dependencies. -->
     <dependency>
       <groupId>org.junit.jupiter</groupId>

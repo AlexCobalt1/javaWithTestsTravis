@@ -1,5 +1,10 @@
 # A Java/Maven/JUnit HelloWorld example
 
+> **DeepSource test fixture:** this fork intentionally contains insecure
+> dependencies and defective code for static-analysis research. Do not deploy
+> it. See [DEEPSOURCE_EVALUATION.md](DEEPSOURCE_EVALUATION.md) for the expected
+> findings and setup steps.
+
 A „Hello World!” sample written in Java using Maven for the build, that showcases a few very simple tests.
 
 This example demonstrates:
